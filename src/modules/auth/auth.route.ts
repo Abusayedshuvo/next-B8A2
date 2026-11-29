@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { authController } from "./auth.controller";
 
 const router = Router();
 
@@ -8,5 +9,7 @@ router.get("/login", (req, res) => {
     message: "Auth route is working",
   });
 });
+
+router.post("/register", authController.registerUser);
 
 export const authRoute = router;

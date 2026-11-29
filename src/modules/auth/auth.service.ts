@@ -8,6 +8,7 @@ const registerUser = async (userData: {
   role?: string;
 }) => {
   const { name, email, password } = userData;
+  type role = ["attendee", "organizer"];
   const role = userData.role || "attendee";
 
   const existingUser = await authRepository.findUserByEmail(email);
@@ -23,6 +24,9 @@ const registerUser = async (userData: {
     password: hashedPassword,
     role,
   });
+  if (password.length < 8) {
+    throw new Error("Password must 8 characters");
+  }
   return result.rows[0];
 };
 
