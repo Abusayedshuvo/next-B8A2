@@ -10,11 +10,12 @@ const registerUser = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    res.status(400).json({
+    const statusCode = error.message === "User already exists!" ? 409 : 400;
+
+    res.status(statusCode).json({
       success: false,
-      message: error?.message,
+      message: error.message,
     });
-    console.log(error);
   }
 };
 

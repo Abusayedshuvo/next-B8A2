@@ -3,7 +3,7 @@ import { authController } from "./auth.controller";
 
 const router = Router();
 
-router.get("/login", (req, res) => {
+router.post("/login", (req, res) => {
   res.status(200).json({
     success: true,
     message: "Auth route is working",
