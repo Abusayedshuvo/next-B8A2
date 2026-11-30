@@ -18,7 +18,7 @@ router.get("/profile", authMiddleware, (req: Request, res: Response) => {
   res.status(200).json({
     success: true,
     message: "Profile accessed successfully!",
-    user: req.user,
+    user: req,
   });
 });
 
