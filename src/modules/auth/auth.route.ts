@@ -11,5 +11,6 @@ router.post("/login", (req, res) => {
 });
 
 router.post("/register", authController.registerUser);
+router.post("/login", authController.loginUser);
 
 export const authRoute = router;

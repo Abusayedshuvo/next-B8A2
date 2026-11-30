@@ -1,5 +1,6 @@
 import { authRepository } from "./auth.repo";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 const registerUser = async (userData: {
   name: string;
@@ -37,6 +38,48 @@ const registerUser = async (userData: {
   return result.rows[0];
 };
 
+const loginUser = async (userData: { email: string; password: string }) => {
+  const { email, password } = userData;
+  const userResult = await authRepository.findUserByEmail(email);
+
+  if (userResult.rows.length === 0) {
+    throw new Error("Invalid email or password");
+  }
+  const user = userResult.rows[0];
+
+  const isPasswordMatched = await bcrypt.compare(password, user.password);
+  if (!isPasswordMatched) {
+    throw new Error("Invalid email or password");
+  }
+
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+
+  const accessToken = jwt.sign(
+    {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    },
+    jwtSecret,
+    {
+      expiresIn: "1d",
+    },
+  );
+  return {
+    accessToken,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  };
+};
+
 export const authService = {
   registerUser,
+  loginUser,
 };
