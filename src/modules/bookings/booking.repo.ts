@@ -1,7 +1,7 @@
-import type { PoolClient } from "pg";
+import type { PoolClient as poolClient } from "pg";
 import { pool } from "../../db";
 
-type EventRow = {
+type eventRow = {
   id: number;
   organizer_id: number;
   date: string | Date;
@@ -9,7 +9,7 @@ type EventRow = {
   available_seats: number;
 };
 
-type BookingRow = {
+type bookingRow = {
   id: number;
   event_id: number;
   attendee_id: number;
@@ -20,14 +20,14 @@ type BookingRow = {
   updated_at: string | Date;
 };
 
-type BookingWithEventRow = BookingRow & {
+type bookingWithEventRow = bookingRow & {
   title: string;
   date: string | Date;
   location: string;
 };
 
-const findEventById = async (client: PoolClient, eventId: number) => {
-  const result = await client.query<EventRow>(
+const findEventById = async (client: poolClient, eventId: number) => {
+  const result = await client.query<eventRow>(
     `SELECT id, organizer_id, date, price, available_seats
      FROM events WHERE id = $1 FOR UPDATE`,
     [eventId],
@@ -65,7 +65,7 @@ const createBooking = async (
     }
 
     const totalPrice = (Number(event.price) * ticketsBooked).toFixed(2);
-    const bookingResult = await client.query<BookingRow>(
+    const bookingResult = await client.query<bookingRow>(
       `INSERT INTO bookings
        (event_id, attendee_id, tickets_booked, total_price, status)
        VALUES ($1, $2, $3, $4, 'confirmed')
@@ -92,7 +92,7 @@ const createBooking = async (
 };
 
 const getBookingsByAttendee = async (attendeeId: number) => {
-  const result = await pool.query<BookingWithEventRow>(
+  const result = await pool.query<bookingWithEventRow>(
     `SELECT b.id, b.event_id, b.attendee_id, b.tickets_booked,
             b.total_price, b.status, b.created_at, b.updated_at,
             e.title, e.date, e.location
@@ -107,7 +107,7 @@ const getBookingsByAttendee = async (attendeeId: number) => {
 
 const findBookingById = async (bookingId: number) => {
   const result = await pool.query<
-    BookingRow & { event_date: string | Date }
+    bookingRow & { event_date: string | Date }
   >(
     `SELECT b.id, b.event_id, b.attendee_id, b.tickets_booked,
             b.total_price, b.status, b.created_at, b.updated_at,
@@ -125,7 +125,7 @@ const cancelBooking = async (bookingId: number) => {
   try {
     await client.query("BEGIN");
     const result = await client.query<
-      BookingRow & { event_date: string | Date }
+      bookingRow & { event_date: string | Date }
     >(
       `SELECT b.id, b.event_id, b.attendee_id, b.tickets_booked,
               b.total_price, b.status, b.created_at, b.updated_at,
@@ -152,7 +152,7 @@ const cancelBooking = async (bookingId: number) => {
       return { booking, alreadyCancelled: true };
     }
 
-    const cancelled = await client.query<BookingRow>(
+    const cancelled = await client.query<bookingRow>(
       `UPDATE bookings
        SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP
        WHERE id = $1
